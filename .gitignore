@@ -1,0 +1,26 @@
+# Java / Maven / Gradle
+target/
+build/
+out/
+*.class
+*.jar
+*.war
+!gradle/wrapper/gradle-wrapper.jar
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+
+# Logs y sistema
+*.log
+.DS_Store
+Thumbs.db
+
+# Entorno
+.env
+.env.local
+application-local.properties
+application-local.yml

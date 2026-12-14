@@ -1,0 +1,52 @@
+spring:
+  application:
+    name: fs0-backend
+  profiles:
+    default: dev
+  datasource:
+    url: jdbc:postgresql://localhost:5432/fs0
+    username: fs0
+    password: fs0_dev_pwd
+    hikari:
+      maximum-pool-size: 10
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate  # Flyway gestiona el esquema
+    properties:
+      hibernate.jdbc.time_zone: UTC
+      type:
+        json_format_mapper: jackson
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  data:
+    redis:
+      host: localhost
+      port: 6379
+
+server:
+  port: 8080
+
+fs0:
+  tdengine:
+    url: jdbc:TAOS-RS://localhost:6041/fs0?batchfetch=true
+    username: root
+    password: taosdata
+  s3:
+    endpoint: http://localhost:9000
+    access-key: minio
+    secret-key: minio_dev_pwd
+    bucket: fs0-visualization
+  jwt:
+    issuer: fs0-dev
+    audience: fs0
+    public-key:  file:./keys/jwt-public.pem
+    private-key: file:./keys/jwt-private.pem
+---
+spring:
+  config:
+    activate:
+      on-profile: test
+  datasource:
+    url: jdbc:tc:postgresql:16:///fs0
