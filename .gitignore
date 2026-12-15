@@ -24,3 +24,23 @@ Thumbs.db
 .env.local
 application-local.properties
 application-local.yml
+
+# Gradle (caché local)
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+
+# IDE
+.idea/
+*.iml
+
+# Logs / sistema
+*.log
+.DS_Store
+Thumbs.db
+
+# Entorno / secretos
+.env
+.env.local
+application-local.yml
+application-local.properties

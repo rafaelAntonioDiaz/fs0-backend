@@ -1,3 +1,5 @@
+import org.springframework.boot.gradle.tasks.run.BootRun
+
 plugins {
 	java
 	id("org.springframework.boot") version "4.2.0"
@@ -38,8 +40,7 @@ dependencies {
 
 // Arrow (opt-in para /frames)
 	implementation("org.apache.arrow:arrow-vector:17.0.0")
-	implementation("org.apache.arrow:arrow-memory-netty:17.0.0")
-
+	implementation("org.apache.arrow:arrow-memory-unsafe:17.0.0")
 
 
 
@@ -61,4 +62,12 @@ dependencies {
 
 tasks.withType<Test> {
 	useJUnitPlatform()
+}
+
+tasks.named<BootRun>("bootRun") {
+	jvmArgs(
+		"--add-opens=java.base/java.nio=org.apache.arrow.memory.core,ALL-UNNAMED",
+		"--enable-native-access=io.netty.common",
+		"--sun-misc-unsafe-memory-access=allow",
+	)
 }

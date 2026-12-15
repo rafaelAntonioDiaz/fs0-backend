@@ -19,6 +19,8 @@ import java.util.List;
 import java.util.Random;
 import java.util.UUID;
 import java.util.Locale;
+import com.geopetrolitixai.fs0.tdengine.TdengineUnavailableException;
+import java.sql.SQLException;
 
 @Service
 public class SyntheticGeneratorService {
@@ -44,7 +46,7 @@ public class SyntheticGeneratorService {
         this.runs = runs;
     }
 
-    @Transactional
+
     public SyntheticGenerateResponse generate(SyntheticGenerateRequest req) {
         log.info("TDengine connection URL: {}", url);
         long start = System.currentTimeMillis();
@@ -106,6 +108,11 @@ public class SyntheticGeneratorService {
             return new SyntheticGenerateResponse(run.getId(), "completed",
                     wellsWritten, seriesWritten, latency, "OK");
 
+        } catch (SQLException e) {
+            run.setStatus("failed");
+            runs.save(run);
+            log.error("Synthetic generation failed (TDengine unavailable)", e);
+            throw new TdengineUnavailableException("TDengine write failed: " + e.getMessage(), e);
         } catch (Exception e) {
             run.setStatus("failed");
             runs.save(run);
