@@ -10,4 +10,7 @@ import java.util.UUID;
 
 public interface FacilityRepository extends JpaRepository<Facility, UUID> {
     @Query("SELECT f FROM Facility f JOIN FETCH f.facilityType WHERE f.asset.id = :assetId")
-    List<Facility> findByAssetIdWithType(@Param("assetId") UUID assetId);}
+    List<Facility> findByAssetIdWithType(@Param("assetId") UUID assetId);
+
+    List<Facility> findByAssetId(UUID assetId);
+}

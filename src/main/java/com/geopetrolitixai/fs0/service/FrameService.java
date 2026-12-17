@@ -42,6 +42,10 @@ public class FrameService {
     }
 
     public FrameResponse build(UUID assetId, OffsetDateTime from, OffsetDateTime to) {
+        return build(assetId, from, to, false);
+    }
+
+    public FrameResponse build(UUID assetId, OffsetDateTime from, OffsetDateTime to, boolean skipSeries) {
         Asset asset = assets.findById(assetId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Asset not found"));
 
@@ -49,20 +53,24 @@ public class FrameService {
         OffsetDateTime fromActual = from != null ? from : toActual.minusDays(30);
 
         List<Well> assetWells = wells.findByAssetId(assetId);
-        List<Facility> assetFacilities = facilities.findByAssetIdWithType(assetId);
+        List<Facility> assetFacilities = facilities.findByAssetId(assetId);
         List<Pipeline> assetPipelines = pipelines.findByAssetId(assetId);
 
         List<SeriesDto> series;
-        try {
-            series = breaker.call(() -> {
-                try {
-                    return tdengine.queryProduction(assetId.toString(), assetWells, fromActual, toActual);
-                } catch (SQLException e) {
-                    throw new TdengineUnavailableException("query failed", e);
-                }
-            });
-        } catch (TdengineCircuitBreaker.CircuitOpenException e) {
-            throw new TdengineUnavailableException("circuit open", e);
+        if (skipSeries) {
+            series = List.of();
+        } else {
+            try {
+                series = breaker.call(() -> {
+                    try {
+                        return tdengine.queryProduction(assetId.toString(), assetWells, fromActual, toActual);
+                    } catch (SQLException e) {
+                        throw new TdengineUnavailableException("query failed", e);
+                    }
+                });
+            } catch (TdengineCircuitBreaker.CircuitOpenException e) {
+                throw new TdengineUnavailableException("circuit open", e);
+            }
         }
 
         List<FrameDtos.Node> nodes = new ArrayList<>();

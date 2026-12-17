@@ -38,11 +38,12 @@ public class FrameController {
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) OffsetDateTime from,
             @RequestParam(name = "to", required = false)
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) OffsetDateTime to,
+            @RequestParam(name = "skipSeries", defaultValue = "false") boolean skipSeries,
             @RequestHeader(value = "Accept", required = false,
                     defaultValue = MediaType.APPLICATION_JSON_VALUE) String accept)
             throws IOException {
 
-        FrameResponse resp = frameService.build(assetId, from, to);
+        FrameResponse resp = frameService.build(assetId, from, to, skipSeries);
 
         if (accept != null && accept.contains(ARROW_MIME)) {
             return arrowResponse(resp);
